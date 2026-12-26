@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>時間帯別キャバクラ優先順位</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="優先順位">
+<meta name="theme-color" content="#111111">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#111; color:#f5f5f5; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; padding:16px 14px 40px; max-width:720px; margin:0 auto; }
+  h1 { font-size:20px; color:#ff4d7e; margin-bottom:4px; }
+  .clock { font-size:13px; color:#bbb; margin-bottom:2px; }
+  .updated { font-size:12px; color:#888; margin-bottom:14px; }
+  .now { display:inline-block; background:#ff4d7e; color:#fff; font-weight:700; font-size:13px; padding:3px 10px; border-radius:999px; margin-bottom:12px; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tabs button { flex:1; background:#222; color:#ddd; border:1px solid #444; border-radius:10px; padding:10px 4px; font-size:14px; font-weight:600; }
+  .tabs button.active { background:#ff4d7e; border-color:#ff4d7e; color:#fff; }
+  .backnow { width:100%; background:#222; color:#ff8fab; border:1px solid #ff4d7e; border-radius:10px; padding:9px; font-size:13px; font-weight:600; margin-bottom:14px; }
+  .memo { background:#1c1c1c; border-left:3px solid #ff4d7e; padding:10px 12px; font-size:13px; line-height:1.7; margin-bottom:14px; border-radius:0 8px 8px 0; white-space:pre-line; }
+  .row { display:flex; gap:10px; padding:10px 6px; border-bottom:1px solid #2a2a2a; align-items:flex-start; }
+  .rank { flex:0 0 30px; height:30px; border-radius:50%; background:#2a2a2a; color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .row.top .rank { background:#ff4d7e; }
+  .store { font-size:15px; font-weight:700; }
+  .badge { display:inline-block; font-size:11px; background:#333; color:#ffb3c6; border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:middle; }
+  .cond { font-size:13px; color:#ccc; line-height:1.6; margin-top:2px; }
+  .ended { opacity:.45; }
+  details { background:#1c1c1c; border-radius:10px; padding:12px 14px; margin-top:14px; }
+  summary { font-size:15px; font-weight:700; color:#ff8fab; cursor:pointer; }
+  details .cond { margin-top:8px; white-space:pre-line; }
+  details.sunday { outline:2px solid #ff4d7e; }
+</style>
+</head>
+<body>
+<h1>時間帯別キャバクラ優先順位</h1>
+<div class="clock" id="clock"></div>
+<div class="updated">最終更新：2026/12/26 03:47</div>
+<div><span class="now" id="nowlabel"></span></div>
+<div class="tabs">
+  <button data-band="b2021">20〜21時</button>
+  <button data-band="b2123">21〜23時</button>
+  <button data-band="b23">23時以降</button>
+</div>
+<button class="backnow" id="backnow">今の時間帯に戻る</button>
+<div id="content"></div>
+<details id="sunday">
+  <summary>日曜日の条件</summary>
+  <div class="cond">・オレンジテラス ＋3 / 小50
+・リアリス ＋4
+・アール ＋3 / 小50
+・リオ パキ＋2 / ＋6
+・ロキ パキ0落ち / ＋8 / 小50
+・アネラ ＋6／0:00まで＋6。パキと0:00以降は＋3
+・フォーティー 0</div>
+</details>
+<details>
+  <summary>共通ルール・略記</summary>
+  <div class="cond">・キンクイはオールタイム最優先
+・ヴィクシー：セット×2 / 小計50% / パキはセット＋セットの1/2（D営あり）
+・パキ伝＝セットの1.5倍
+・12,000円出るお客様 → 最優先でベネ・ポセ。店客・my客で会計が伸びるとわかっていればキンクイ・ジェントルも視野
+・店客・my客は状況に応じて0落ちの店も案内
+・略記：小70＝小計70%／パキ＝パキ伝／切替20＝切替20%／「/」＝or ・ 12/3更新②</div>
+</details>
+<script>
+var DATA = {
+  b2021: { label:"20〜21時", memo:"ソロモン：セット×2（10,000／8,000／6,000円での案内）\nキンクイはオールタイム最優先／12,000円出る客 → ベネ・ポセ", rows:[
+    ["ヴェルージュ","D営無","＋8 / 小70・切替20",0],
+    ["ディアレスト","D営無","＋8 / 小70・切替20／8000円出ればD営無。9000円〜90分OK",0],
+    ["アジアン","D営無","＋9 / 小70・切替30／8000円込〜D営無。8時台はあまり入れない",1],
+    ["フォーティー","D営有","＋8",0],
+    ["アマテラス","D営有","＋6 / 小50",0],
+    ["リアリス","D営有","＋10",0],
+    ["アオイ・ナウ","D営有","パキ＋3 / ＋6 / 小70",0],
+    ["華灯","","＋5",0],
+    ["アール","","パキ＋4 / ＋8小70／場内込は＋3.5",0],
+    ["ロキ","","パキ0落ち / ＋8 / 小50",0]
+  ]},
+  b2123: { label:"21〜23時", memo:"ソロモン：セット×2（10,000／8,000／6,000円での案内）\nキンクイはオールタイム最優先／12,000円出る客 → ベネ・ポセ", rows:[
+    ["ヴェルージュ","","＋8 / 小70・切替20",0],
+    ["ディアレスト","","＋8 / 小70・切替20／8000円出れば",0],
+    ["ゲスト","D営有","パキ＋10 / パキなし＋11 / 小60／切替＋5",0],
+    ["アジアン","","＋9 / 小70・切替30／8000円出れば",1],
+    ["オレンジテラス","D営無(?)","＋8・小計50%",0],
+    ["エディション","D営無","同額バック（6000→＋6 / 8000→＋8 / 1万〜→＋10）／12/1〜（21〜24時の案内）",0],
+    ["ヴィクシー","D営有","セット×2 / 小50 / パキ：セット＋セットの1/2",0],
+    ["ジェントル","D営無","セット×2 / 小70 / 切替30%／8000円出ればD営無",0],
+    ["フォーティー","","＋8",0],
+    ["バシュロン","D営無","＋8 / 小50／22時半までD営無",0],
+    ["ウェーブ","D営有","＋7 / 大計折半",0],
+    ["アマテラス","","＋6 / 小50・切替50",0],
+    ["リアリス","","＋10",0],
+    ["アオイ","","パキ＋3 / ＋6 / 小70",0],
+    ["ナウ","","パキ＋3 / ＋6 / 小70",0],
+    ["アール","","パキ＋4 / ＋8小70",0],
+    ["リオ","","パキ＋2 / ＋6 / 小50",0],
+    ["華灯","","＋5",0],
+    ["ロキ","","パキ0落ち / ＋8 / 小50",0],
+    ["オット","","＋3・小計60",0]
+  ]},
+  b23: { label:"23時以降", memo:"ソロモン：8000円以上出れば\nキンクイはオールタイム最優先／12,000円出る客 → ベネ・ポセ", rows:[
+    ["キンクイ","","＋8 / 小70・切替30",0],
+    ["アジアン","","＋9 / 小70・切替30",1],
+    ["オレンジテラス","","＋8 / 小50",0],
+    ["ジェントル","","セット×2 / 小70 / 切替30%／8000円出れば",0],
+    ["ゲスト","24時以降","パキ＋10 / パキなし＋11 / 小70→＋5 / 小70／24時まで切替＋5、30分延長＋1。24時以降＋5 / 小70（切替＋5まま）",0],
+    ["アマテラス","","＋6 / 小50／日によって＋7or＋8",0],
+    ["ヴィクシー","D営有","セット×2 / 小50 / パキ：セット＋セットの1/2",0],
+    ["エディション","24時以降","同額バック（6000→＋6 / 8000→＋8 / 1万〜→＋10）→＋7／12/1〜同額は24時まで、以降は従来の＋7",0],
+    ["リアリス","","＋8",0],
+    ["フォーティー","","＋5",0],
+    ["バシュロン","","＋7 / 小50",0],
+    ["ウェーブ","D営有","＋7 / 大計折半",0],
+    ["アール","","パキ＋4 / ＋8小70",0],
+    ["リオ","","パキ＋2 / ＋6 / 小50／切替時伝票",0],
+    ["アオイ","","＋4 / 小70／パキ＋3",0],
+    ["ナウ","","＋4 / 小70／パキ＋3",0],
+    ["ロキ","","パキ0落ち / ＋8 / 小50",0],
+    ["オット","","＋3・小計60",0],
+    ["ディアレスト","","0落ち / 小70・切替20／8000円出れば",0],
+    ["ヴェルージュ","","0落ち / 小70",0],
+    ["華灯","","0落ち",0]
+  ]}
+};
+function currentBand(){
+  var h = new Date().getHours();
+  if (h >= 23 || h < 5) return "b23";
+  if (h >= 21) return "b2123";
+  if (h >= 20) return "b2021";
+  if (h >= 5 && h < 20) return "b2021";
+  return "b23";
+}
+var current = currentBand();
+function render(){
+  var d = DATA[current];
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-band") === current);
+  });
+  document.getElementById("nowlabel").textContent = "NOW " + DATA[currentBand()].label;
+  var html = '<div class="memo">' + d.memo + '</div>';
+  d.rows.forEach(function(r, i){
+    html += '<div class="row' + (i===0 ? " top" : "") + (r[3] ? " ended" : "") + '">'
+      + '<div class="rank">' + (i+1) + '</div>'
+      + '<div><div class="store">' + r[0]
+      + (r[1] ? '<span class="badge">' + r[1] + '</span>' : '')
+      + (r[3] ? '<span class="badge">期間終了</span>' : '')
+      + '</div><div class="cond">' + r[2] + '</div></div></div>';
+  });
+  document.getElementById("content").innerHTML = html;
+  var now = new Date();
+  if (now.getDay() === 0) {
+    var s = document.getElementById("sunday");
+    s.open = true; s.classList.add("sunday");
+  }
+}
+function tick(){
+  var now = new Date();
+  var p = function(n){ return (n<10?"0":"")+n; };
+  var days = ["日","月","火","水","木","金","土"];
+  document.getElementById("clock").textContent =
+    p(now.getHours()) + ":" + p(now.getMinutes()) + ":" + p(now.getSeconds())
+    + "　" + (now.getMonth()+1) + "/" + now.getDate() + "（" + days[now.getDay()] + "）";
+}
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ current = b.getAttribute("data-band"); render(); });
+});
+document.getElementById("backnow").addEventListener("click", function(){ current = currentBand(); render(); });
+render(); tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
